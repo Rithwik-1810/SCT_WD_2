@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #989494;
+        }
+
+        .calculator {
+            width: 320px;
+            background-color: #535353;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .display {
+            width: 100%;
+            height: 60px;
+            font-size: 2em;
+            color: white;
+            text-align: right;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ffffff;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .button {
+            font-size: 1.5em;
+            padding: 20px;
+            background-color: #302f2f;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .button:hover {
+            background-color: #807c7c;
+        }
+
+        .operator {
+            background-color: #d28812;
+            color: white;
+        }
+
+        .operator:hover {
+            background-color: #ab6804;
+        }
+
+        .equal {
+            background-color: #029b02;
+            color: white;
+            grid-column: span 4;
+        }
+
+        .equal:hover {
+            background-color: #078007;
+        }
+
+        button:focus {
+            outline: none;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <input type="text" id="display" class="display" disabled />
+        <div class="buttons">
+            <button class="button" data-value="7">7</button>
+            <button class="button" data-value="8">8</button>
+            <button class="button" data-value="9">9</button>
+            <button class="button operator" data-value="/">/</button>
+            
+            <button class="button" data-value="4">4</button>
+            <button class="button" data-value="5">5</button>
+            <button class="button" data-value="6">6</button>
+            <button class="button operator" data-value="*">*</button>
+            
+            <button class="button" data-value="1">1</button>
+            <button class="button" data-value="2">2</button>
+            <button class="button" data-value="3">3</button>
+            <button class="button operator" data-value="-">-</button>
+            
+            <button class="button" data-value="0">0</button>
+            <button class="button" data-value=".">.</button>
+            <button class="button operator" data-value="C">C</button>
+            <button class="button operator" data-value="+">+</button>
+
+            <button class="button equal" data-value="=">=</button>
+        </div>
+    </div>
+    
+    <script>
+const display = document.getElementById('display');
+const buttons = document.querySelectorAll('.button');
+let currentInput = '';
+let operator = '';
+let previousInput = '';
+let result = null;
+
+// Handle button clicks
+buttons.forEach(button => {
+    button.addEventListener('click', (event) => {
+        const value = event.target.getAttribute('data-value');
+        
+        if (value === '=') {
+            calculate();
+        } else if (value === 'C') {
+            clear();
+        } else {
+            handleInput(value);
+        }
+    });
+});
+function handleInput(value) {
+    if (['+', '-', '*', '/'].includes(value)) {
+        if (currentInput !== '') {
+            previousInput = currentInput;
+            currentInput = '';
+        }
+        operator = value;
+    } else {
+        currentInput += value;
+    }
+
+    updateDisplay();
+}
+function updateDisplay() {
+    display.value = currentInput || previousInput || '0';
+}
+function calculate() {
+    try {
+        if (operator && currentInput !== '') {
+            result = eval(previousInput + operator + currentInput);
+            currentInput = result.toString();
+            previousInput = '';
+            operator = '';
+            updateDisplay();
+        }
+    } catch (error) {
+        display.value = 'Error';
+        setTimeout(clear, 1500); 
+    }
+}
+function clear() {
+    currentInput = '';
+    previousInput = '';
+    operator = '';
+    display.value = '0';
+}
+document.addEventListener('keydown', (event) => {
+    if ('0123456789'.includes(event.key)) {
+        handleInput(event.key);
+    } else if (['+', '-', '*', '/'].includes(event.key)) {
+        handleInput(event.key);
+    } else if (event.key === 'Enter') {
+        calculate();
+    } else if (event.key === 'Backspace') {
+        currentInput = currentInput.slice(0, -1);
+        updateDisplay();
+    } else if (event.key === 'Escape') {
+        clear();
+    }
+});
+    </script>
+</body>
+</html>
